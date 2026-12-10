@@ -33,7 +33,7 @@ $("b1").onclick = async () => {
   const code = rand();
   const {error} = await sb.from("links").insert({code, url: u.href});
   if (error) return $("res").textContent = "Erro: " + error.message;
-  mostrar("Link", `${location.origin}/r.html?c=${code}`);
+  mostrar("Link", new URL("r.html?c=" + code, location.href).href);
 };
 
 $("b2").onclick = async () => {
