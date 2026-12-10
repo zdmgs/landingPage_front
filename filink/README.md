@@ -1,6 +1,6 @@
 # Filink
 
-Temporary link shortener and private file sharing at `yourdomain.com/filink/`. Links and files expire after 14 days.
+Temporary link shortener and private file sharing at `yourdomain.com/filink/`. Links and files expire after 1, 3, 7, 14 (default) or 30 days.
 
 **Stack:** GitHub Pages + Supabase Free + GitHub Actions.
 
