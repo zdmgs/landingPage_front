@@ -1,6 +1,6 @@
 <!--
 File: 404.html
-Version: 0.1
+Version: 0.2
 Last updated: 2026-12-10
 System: frontend
 -->
@@ -52,8 +52,8 @@ System: frontend
 <script src="./script.js"></script>
 
 <script>
-const r = location.pathname.match(/^\/filink\/([a-z0-9]{3,10})\/?$/i);
-if (r) location.replace("/filink/r.html?c=" + r[1].toLowerCase());
+const r = location.pathname.match(/^\/filink\/([A-Za-z0-9]{3,10})\/?$/);
+if (r) location.replace("/filink/r.html?c=" + r[1]);
 </script>
 
 </body>
