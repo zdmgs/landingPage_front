@@ -26,7 +26,7 @@
   <section class="card">
     <h2>shorten url</h2>
     <div class="row">
-      <input id="url" type="url" placeholder="https://example.com/long-address" aria-label="URL to shorten">
+      <input id="url" type="url" autocomplete="off" placeholder="https://example.com/long-address" aria-label="URL to shorten">
       <button id="b1" class="primary">shorten</button>
     </div>
     <div id="res1" class="result" hidden></div>
@@ -36,7 +36,7 @@
     <h2>upload file <small style="color:var(--muted);font-weight:400">(max 50 MB)</small></h2>
     <div class="row">
       <label class="file" for="arq" id="fname">select file…</label>
-      <input id="arq" type="file" hidden>
+      <input id="arq" type="file" autocomplete="off" hidden>
       <button id="b2" class="primary">upload</button>
     </div>
     <div id="res2" class="result" hidden></div>
@@ -220,6 +220,15 @@ async function carregar() {
 }
 
 sb.auth.getSession().then(({data}) => { if (!data.session) location.href = "index.html"; else carregar(); });
+
+function limparCampos() {
+  $("url").value = "";
+  $("arq").value = "";
+  $("fname").textContent = "select file…";
+  $("fname").classList.remove("has");
+}
+limparCampos();
+window.addEventListener("pageshow", e => { if (e.persisted) limparCampos(); });
 
 $("arq").onchange = () => {
   const f = $("arq").files[0];
