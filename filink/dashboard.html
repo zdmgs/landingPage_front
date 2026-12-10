@@ -119,7 +119,6 @@ function tamanho(n) {
 }
 
 async function apagar(i) {
-  if (!confirm("delete this " + i.tipo + "?")) return;
   try {
     if (i.tipo === "file") {
       const r = await sb.storage.from("arquivos").remove([i.path]);
