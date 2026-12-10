@@ -30,10 +30,15 @@ $("b1").onclick = async () => {
   let u;
   try { u = new URL($("url").value); } catch { return $("res").textContent = "URL inválida"; }
   if (!["http:", "https:"].includes(u.protocol)) return $("res").textContent = "Use http:// ou https://";
-  const code = rand();
-  const {error} = await sb.from("links").insert({code, url: u.href});
-  if (error) return $("res").textContent = "Erro: " + error.message;
-  mostrar("Link", new URL("r.html?c=" + code, location.href).href);
+  const ALF = "abcdefghijklmnopqrstuvwxyz0123456789";
+  for (let i = 0; i < 20; i++) {
+    const b = crypto.getRandomValues(new Uint8Array(3));
+    const code = [...b].map(x => ALF[x % 36]).join("");
+    const {error} = await sb.from("links").insert({code, url: u.href});
+    if (!error) return mostrar("Link", new URL(code, location.href).href);
+    if (error.code !== "23505") return $("res").textContent = "Erro: " + error.message;
+  }
+  $("res").textContent = "Não foi possível gerar um código livre.";
 };
 
 $("b2").onclick = async () => {
