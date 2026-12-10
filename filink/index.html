@@ -1,16 +1,22 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>filink</title>
+<link rel="stylesheet" href="style.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script></head>
 <body>
+<main class="login">
+<div class="card">
+<div class="brand">Fi<span>link</span></div>
 <form id="f">
-  <input id="e" type="email" placeholder="E-mail" required autocomplete="username">
-  <input id="s" type="password" placeholder="Senha" required autocomplete="current-password">
-  <button>Entrar</button>
+  <input id="e" type="email" placeholder="e-mail" required autocomplete="username">
+  <input id="s" type="password" placeholder="password" required autocomplete="current-password">
+  <button class="primary">Sign in</button>
   <p id="m"></p>
 </form>
+</div>
+</main>
 <script>
 sb.auth.getSession().then(({data}) => { if (data.session) location.href = "painel.html"; });
 document.getElementById("f").onsubmit = async ev => {
@@ -19,7 +25,7 @@ document.getElementById("f").onsubmit = async ev => {
     email: document.getElementById("e").value,
     password: document.getElementById("s").value
   });
-  if (error) document.getElementById("m").textContent = "Login inválido";
+  if (error) document.getElementById("m").textContent = "invalid login";
   else location.href = "painel.html";
 };
 </script></body></html>

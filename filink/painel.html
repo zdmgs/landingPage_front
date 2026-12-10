@@ -1,24 +1,52 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>filink - dashboard</title>
+<title>filink</title>
+<link rel="stylesheet" href="style.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script></head>
 <body>
-<p>Available for:
-<select id="dur">
-  <option value="86400">1 day</option>
-  <option value="259200">3 days</option>
-  <option value="604800">7 days</option>
-  <option value="1209600" selected>14 days</option>
-  <option value="2592000">30 days</option>
-</select></p>
-<h3>Shorten link</h3>
-<input id="url" type="url" placeholder="https://..."> <button id="b1">Shorten</button>
-<h3>Upload file (up to 50 MB)</h3>
-<input id="arq" type="file"> <button id="b2">Upload</button>
-<p id="res"></p>
-<button id="sair">Sign out</button>
+<main class="wrap">
+  <header>
+    <div class="brand">Fi<span>link</span></div>
+    <button id="sair" class="ghost">logout</button>
+  </header>
+
+  <section class="card">
+    <label class="lbl" for="dur">expire after</label>
+    <select id="dur">
+      <option value="86400">1 day</option>
+      <option value="259200">3 days</option>
+      <option value="604800">7 days</option>
+      <option value="1209600" selected>14 days</option>
+      <option value="2592000">30 days</option>
+    </select>
+  </section>
+
+  <section class="card">
+    <h2>shorten url</h2>
+    <div class="row">
+      <input id="url" type="url" placeholder="https://example.com/long-address" aria-label="URL to shorten">
+      <button id="b1" class="primary">shorten</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>upload file <small style="color:var(--muted);font-weight:400">(max 50 MB)</small></h2>
+    <div class="row">
+      <label class="file" for="arq" id="fname">select file…</label>
+      <input id="arq" type="file" hidden>
+      <button id="b2" class="primary">upload</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>active items</h2>
+    <div id="lista"></div>
+  </section>
+
+  <div id="res" class="result" hidden></div>
+</main>
 <script>
 const TAM = 3;
 const ALF = "abcdefghijklmnopqrstuvwxyz0123456789";
@@ -26,12 +54,35 @@ const $ = id => document.getElementById(id);
 const rand = () => Math.random().toString(36).slice(2, 8);
 const segundos = () => Number($("dur").value);
 
+function busy(on) { $("b1").disabled = on; $("b2").disabled = on; }
+
+function erro(msg) {
+  const r = $("res");
+  r.className = "result error"; r.hidden = false;
+  r.textContent = "error: " + msg;
+}
+
 function mostrar(rotulo, link, quando) {
+  const r = $("res");
+  r.className = "result"; r.hidden = false;
+  const tag = document.createElement("div");
+  tag.className = "tag"; tag.textContent = rotulo;
+  const out = document.createElement("div");
+  out.className = "out";
   const a = document.createElement("a");
   a.href = link; a.textContent = link;
-  $("res").replaceChildren(rotulo + ": ", a,
-    document.createElement("br"),
-    "Will be deleted on " + new Date(quando).toLocaleString());
+  const cp = document.createElement("button");
+  cp.className = "ghost"; cp.textContent = "copy";
+  cp.onclick = async () => {
+    try { await navigator.clipboard.writeText(link); cp.textContent = "copied"; }
+    catch { cp.textContent = "failed"; }
+    setTimeout(() => cp.textContent = "copy", 1500);
+  };
+  out.append(a, cp);
+  const exp = document.createElement("div");
+  exp.className = "exp";
+  exp.textContent = "expires: " + new Date(quando).toLocaleString();
+  r.replaceChildren(tag, out, exp);
 }
 
 async function criarCurto(destino, seg) {
@@ -43,36 +94,112 @@ async function criarCurto(destino, seg) {
     if (!error) return {link: new URL(code, location.href).href, expira: data};
     if (error.code !== "23505") throw error;
   }
-  throw new Error("Could not generate a free code.");
+  throw new Error("could not generate a free code.");
 }
 
-sb.auth.getSession().then(({data}) => { if (!data.session) location.href = "index.html"; });
+function tamanho(n) {
+  if (n == null) return "-";
+  const u = ["B", "KB", "MB", "GB"];
+  let i = 0;
+  while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; }
+  return (i ? n.toFixed(1) : n) + " " + u[i];
+}
+
+async function carregar() {
+  const box = $("lista");
+  const [l, a, s] = await Promise.all([
+    sb.from("links").select("code,url,expires_at"),
+    sb.from("arquivos").select("path,expires_at"),
+    sb.storage.from("arquivos").list("", {limit: 1000})
+  ]);
+  if (l.error || a.error) { box.textContent = "could not load the list"; return; }
+
+  const sizes = {};
+  (s.data || []).forEach(o => { sizes[o.name] = o.metadata && o.metadata.size; });
+
+  const items = [], fileCodes = new Set();
+  a.data.forEach(f => {
+    const lk = l.data.find(x => x.url.includes("/arquivos/" + f.path + "?"));
+    if (lk) fileCodes.add(lk.code);
+    items.push({tipo: "file", code: lk && lk.code, nome: f.path.replace(/^[a-z0-9]{12}-/, ""),
+                size: sizes[f.path], exp: f.expires_at});
+  });
+  l.data.forEach(x => {
+    if (!fileCodes.has(x.code) && !x.url.includes("/storage/v1/object/sign/"))
+      items.push({tipo: "link", code: x.code, nome: x.url, size: null, exp: x.expires_at});
+  });
+
+  const agora = Date.now();
+  const vivos = items.filter(i => new Date(i.exp).getTime() > agora)
+                     .sort((x, y) => new Date(x.exp) - new Date(y.exp));
+
+  if (!vivos.length) { box.textContent = "nothing here yet"; return; }
+
+  box.replaceChildren(...vivos.map(i => {
+    const row = document.createElement("div");
+    row.className = "item";
+    const main = document.createElement("div");
+    main.className = "main";
+    const tp = document.createElement("span");
+    tp.className = "tp"; tp.textContent = i.tipo + " ";
+    main.append(tp);
+    if (i.code) {
+      const a = document.createElement("a");
+      a.href = new URL(i.code, location.href).href;
+      a.textContent = a.href;
+      main.append(a);
+    }
+    const nm = document.createElement("div");
+    nm.className = "name"; nm.textContent = i.nome;
+    main.append(nm);
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    meta.append(tamanho(i.size), document.createElement("br"),
+                new Date(i.exp).toLocaleString());
+    row.append(main, meta);
+    return row;
+  }));
+}
+
+sb.auth.getSession().then(({data}) => { if (!data.session) location.href = "index.html"; else carregar(); });
+
+$("arq").onchange = () => {
+  const f = $("arq").files[0];
+  $("fname").textContent = f ? f.name : "select file…";
+  $("fname").classList.toggle("has", !!f);
+};
 
 $("b1").onclick = async () => {
   let u;
-  try { u = new URL($("url").value); } catch { return $("res").textContent = "Invalid URL"; }
-  if (!["http:", "https:"].includes(u.protocol)) return $("res").textContent = "Use http:// or https://";
+  try { u = new URL($("url").value); } catch { return erro("invalid url"); }
+  if (!["http:", "https:"].includes(u.protocol)) return erro("use http:// or https://");
+  busy(true);
   try {
     const r = await criarCurto(u.href, segundos());
-    mostrar("Link", r.link, r.expira);
-  } catch (e) { $("res").textContent = "Error: " + e.message; }
+    mostrar("link", r.link, r.expira);
+    carregar();
+  } catch (e) { erro(e.message); }
+  finally { busy(false); }
 };
 
 $("b2").onclick = async () => {
   const f = $("arq").files[0];
-  if (!f) return;
+  if (!f) return erro("select a file first");
   const seg = segundos();
   const path = rand() + rand() + "-" + f.name.replace(/[^\w.\-]/g, "_");
-  const up = await sb.storage.from("arquivos").upload(path, f);
-  if (up.error) return $("res").textContent = "Error: " + up.error.message;
-  const reg = await sb.rpc("add_file", {p_path: path, p_seconds: seg});
-  if (reg.error) return $("res").textContent = "Error: " + reg.error.message;
-  const {data, error} = await sb.storage.from("arquivos").createSignedUrl(path, seg);
-  if (error) return $("res").textContent = "Error: " + error.message;
+  busy(true);
   try {
+    const up = await sb.storage.from("arquivos").upload(path, f);
+    if (up.error) throw up.error;
+    const reg = await sb.rpc("add_file", {p_path: path, p_seconds: seg});
+    if (reg.error) throw reg.error;
+    const {data, error} = await sb.storage.from("arquivos").createSignedUrl(path, seg);
+    if (error) throw error;
     const r = await criarCurto(data.signedUrl, seg);
-    mostrar("File", r.link, r.expira);
-  } catch (e) { $("res").textContent = "Error: " + e.message; }
+    mostrar("file", r.link, r.expira);
+    carregar();
+  } catch (e) { erro(e.message); }
+  finally { busy(false); }
 };
 
 $("sair").onclick = async () => { await sb.auth.signOut(); location.href = "index.html"; };
