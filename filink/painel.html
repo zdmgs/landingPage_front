@@ -1,64 +1,78 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Painel</title>
+<title>Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script></head>
 <body>
-<h3>Encurtar link</h3>
-<input id="url" type="url" placeholder="https://..."> <button id="b1">Encurtar</button>
-<h3>Enviar arquivo (até 50 MB)</h3>
-<input id="arq" type="file"> <button id="b2">Enviar</button>
+<p>Available for:
+<select id="dur">
+  <option value="86400">1 day</option>
+  <option value="259200">3 days</option>
+  <option value="604800">7 days</option>
+  <option value="1209600" selected>14 days</option>
+  <option value="2592000">30 days</option>
+</select></p>
+<h3>Shorten link</h3>
+<input id="url" type="url" placeholder="https://..."> <button id="b1">Shorten</button>
+<h3>Upload file (up to 50 MB)</h3>
+<input id="arq" type="file"> <button id="b2">Upload</button>
 <p id="res"></p>
-<button id="sair">Sair</button>
+<button id="sair">Sign out</button>
 <script>
-const SEG = 14 * 86400;
 const TAM = 3;
 const ALF = "abcdefghijklmnopqrstuvwxyz0123456789";
 const $ = id => document.getElementById(id);
 const rand = () => Math.random().toString(36).slice(2, 8);
-const fim = () => new Date(Date.now() + SEG * 1000).toLocaleDateString("pt-BR");
+const segundos = () => Number($("dur").value);
 
-function mostrar(rotulo, link) {
+function mostrar(rotulo, link, quando) {
   const a = document.createElement("a");
   a.href = link; a.textContent = link;
   $("res").replaceChildren(rotulo + ": ", a,
-    document.createElement("br"), "Será apagado em " + fim());
+    document.createElement("br"),
+    "Will be deleted on " + new Date(quando).toLocaleString());
 }
 
-async function criarCurto(destino) {
+async function criarCurto(destino, seg) {
   for (let i = 0; i < 20; i++) {
     const b = crypto.getRandomValues(new Uint8Array(TAM));
     const code = [...b].map(x => ALF[x % 36]).join("");
-    const {error} = await sb.from("links").insert({code, url: destino});
-    if (!error) return new URL(code, location.href).href;
+    const {data, error} = await sb.rpc("add_link",
+      {p_code: code, p_url: destino, p_seconds: seg});
+    if (!error) return {link: new URL(code, location.href).href, expira: data};
     if (error.code !== "23505") throw error;
   }
-  throw new Error("Não foi possível gerar um código livre.");
+  throw new Error("Could not generate a free code.");
 }
 
 sb.auth.getSession().then(({data}) => { if (!data.session) location.href = "index.html"; });
 
 $("b1").onclick = async () => {
   let u;
-  try { u = new URL($("url").value); } catch { return $("res").textContent = "URL inválida"; }
-  if (!["http:", "https:"].includes(u.protocol)) return $("res").textContent = "Use http:// ou https://";
-  try { mostrar("Link", await criarCurto(u.href)); }
-  catch (e) { $("res").textContent = "Erro: " + e.message; }
+  try { u = new URL($("url").value); } catch { return $("res").textContent = "Invalid URL"; }
+  if (!["http:", "https:"].includes(u.protocol)) return $("res").textContent = "Use http:// or https://";
+  try {
+    const r = await criarCurto(u.href, segundos());
+    mostrar("Link", r.link, r.expira);
+  } catch (e) { $("res").textContent = "Error: " + e.message; }
 };
 
 $("b2").onclick = async () => {
   const f = $("arq").files[0];
   if (!f) return;
+  const seg = segundos();
   const path = rand() + rand() + "-" + f.name.replace(/[^\w.\-]/g, "_");
   const up = await sb.storage.from("arquivos").upload(path, f);
-  if (up.error) return $("res").textContent = "Erro: " + up.error.message;
-  const reg = await sb.from("arquivos").insert({path});
-  if (reg.error) return $("res").textContent = "Erro: " + reg.error.message;
-  const {data, error} = await sb.storage.from("arquivos").createSignedUrl(path, SEG);
-  if (error) return $("res").textContent = "Erro: " + error.message;
-  try { mostrar("Arquivo", await criarCurto(data.signedUrl)); }
-  catch (e) { $("res").textContent = "Erro: " + e.message; }
+  if (up.error) return $("res").textContent = "Error: " + up.error.message;
+  const reg = await sb.rpc("add_file", {p_path: path, p_seconds: seg});
+  if (reg.error) return $("res").textContent = "Error: " + reg.error.message;
+  const {data, error} = await sb.storage.from("arquivos").createSignedUrl(path, seg);
+  if (error) return $("res").textContent = "Error: " + error.message;
+  try {
+    const r = await criarCurto(data.signedUrl, seg);
+    mostrar("File", r.link, r.expira);
+  } catch (e) { $("res").textContent = "Error: " + e.message; }
 };
 
 $("sair").onclick = async () => { await sb.auth.signOut(); location.href = "index.html"; };
