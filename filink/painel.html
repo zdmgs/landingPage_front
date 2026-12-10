@@ -49,15 +49,26 @@
   </section>
 </main>
 <script>
-const TAM = 3;
+const TAM = 8;
 const POR = 5;
-const ALF = "abcdefghijklmnopqrstuvwxyz0123456789";
+const ALF = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 const $ = id => document.getElementById(id);
 const rand = () => Math.random().toString(36).slice(2, 8);
 const segundos = () => Number(document.querySelector('input[name="dur"]:checked').value);
 
 let vivos = [];
 let pag = 0;
+
+function gerarCodigo() {
+  const limite = 256 - (256 % ALF.length);
+  let s = "";
+  while (s.length < TAM) {
+    for (const b of crypto.getRandomValues(new Uint8Array(16))) {
+      if (b < limite && s.length < TAM) s += ALF[b % ALF.length];
+    }
+  }
+  return s;
+}
 
 function busy(on) { $("b1").disabled = on; $("b2").disabled = on; }
 
@@ -90,8 +101,7 @@ function mostrar(el, rotulo, link, quando) {
 
 async function criarCurto(destino, seg) {
   for (let i = 0; i < 20; i++) {
-    const b = crypto.getRandomValues(new Uint8Array(TAM));
-    const code = [...b].map(x => ALF[x % 36]).join("");
+    const code = gerarCodigo();
     const {data, error} = await sb.rpc("add_link",
       {p_code: code, p_url: destino, p_seconds: seg});
     if (!error) return {link: new URL(code, location.href).href, expira: data};
