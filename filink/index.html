@@ -18,7 +18,7 @@
 </div>
 </main>
 <script>
-sb.auth.getSession().then(({data}) => { if (data.session) location.href = "painel.html"; });
+sb.auth.getSession().then(({data}) => { if (data.session) location.href = "dashboard.html"; });
 document.getElementById("f").onsubmit = async ev => {
   ev.preventDefault();
   const {error} = await sb.auth.signInWithPassword({
@@ -26,6 +26,6 @@ document.getElementById("f").onsubmit = async ev => {
     password: document.getElementById("s").value
   });
   if (error) document.getElementById("m").textContent = "invalid login";
-  else location.href = "painel.html";
+  else location.href = "dashboard.html";
 };
 </script></body></html>

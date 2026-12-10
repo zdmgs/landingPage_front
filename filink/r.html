@@ -1,13 +1,34 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8">
-<title>Redirecionando...</title>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>redirecting...</title>
+<link rel="stylesheet" href="style.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script></head>
-<body><p id="m">Redirecionando...</p>
+<body>
+<main class="login">
+  <section class="card">
+    <div class="brand">Fi<span>link</span></div>
+    <div id="msg" class="result" role="status">redirecting...</div>
+  </section>
+</main>
 <script>
+const msg = document.getElementById("msg");
 const c = new URLSearchParams(location.search).get("c");
-sb.rpc("get_link", {c}).then(({data}) => {
-  if (data && /^https?:\/\//i.test(data)) location.replace(data);
-  else document.getElementById("m").textContent = "Link inexistente ou expirado.";
-});
+
+function falha(texto) {
+  msg.className = "result error";
+  msg.textContent = texto;
+  document.title = "link not found";
+}
+
+if (!c) {
+  falha("link not found or expired.");
+} else {
+  sb.rpc("get_link", {c}).then(({data, error}) => {
+    if (error) return falha("error: " + error.message);
+    if (data && /^https?:\/\//i.test(data)) location.replace(data);
+    else falha("link not found or expired.");
+  });
+}
 </script></body></html>

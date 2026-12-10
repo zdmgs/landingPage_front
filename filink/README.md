@@ -7,7 +7,7 @@ Temporary link shortener and private file sharing at `yourdomain.com/filink/`. L
 ## Usage
 
 - Login: `/filink/`
-- Dashboard: `/filink/painel.html`
+- Dashboard: `/filink/dashboard.html`
 - Short link: `/filink/abc`
 
 ## How it works
@@ -15,7 +15,7 @@ Temporary link shortener and private file sharing at `yourdomain.com/filink/`. L
 - Single user, created manually. Public sign-up is disabled.
 - `/filink/abc` hits the root `404.html`, which redirects to `r.html`. That page looks up the code and redirects to the destination.
 - Uploads go to a private bucket. Their signed URL is stored as a short link.
-- A daily GitHub Action runs `filink/limpeza.mjs` to delete expired items.
+- A daily GitHub Action runs `filink/cleanup.mjs` to delete expired items.
 
 ## Keys
 
