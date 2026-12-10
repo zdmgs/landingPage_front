@@ -13,14 +13,14 @@
   </header>
 
   <section class="card">
-    <label class="lbl" for="dur">expire after</label>
-    <select id="dur">
-      <option value="86400">1 day</option>
-      <option value="259200">3 days</option>
-      <option value="604800">7 days</option>
-      <option value="1209600" selected>14 days</option>
-      <option value="2592000">30 days</option>
-    </select>
+    <div class="lbl">expire after</div>
+    <div class="opts" role="radiogroup" aria-label="expire after">
+      <label><input type="radio" name="dur" value="86400"><span>1d</span></label>
+      <label><input type="radio" name="dur" value="259200"><span>3d</span></label>
+      <label><input type="radio" name="dur" value="604800"><span>7d</span></label>
+      <label><input type="radio" name="dur" value="1209600" checked><span>14d</span></label>
+      <label><input type="radio" name="dur" value="2592000"><span>30d</span></label>
+    </div>
   </section>
 
   <section class="card">
@@ -29,6 +29,7 @@
       <input id="url" type="url" placeholder="https://example.com/long-address" aria-label="URL to shorten">
       <button id="b1" class="primary">shorten</button>
     </div>
+    <div id="res1" class="result" hidden></div>
   </section>
 
   <section class="card">
@@ -38,33 +39,35 @@
       <input id="arq" type="file" hidden>
       <button id="b2" class="primary">upload</button>
     </div>
+    <div id="res2" class="result" hidden></div>
   </section>
 
   <section class="card">
     <h2>active items</h2>
     <div id="lista"></div>
+    <div id="pager" class="pager" hidden></div>
   </section>
-
-  <div id="res" class="result" hidden></div>
 </main>
 <script>
 const TAM = 3;
+const POR = 5;
 const ALF = "abcdefghijklmnopqrstuvwxyz0123456789";
 const $ = id => document.getElementById(id);
 const rand = () => Math.random().toString(36).slice(2, 8);
-const segundos = () => Number($("dur").value);
+const segundos = () => Number(document.querySelector('input[name="dur"]:checked').value);
+
+let vivos = [];
+let pag = 0;
 
 function busy(on) { $("b1").disabled = on; $("b2").disabled = on; }
 
-function erro(msg) {
-  const r = $("res");
-  r.className = "result error"; r.hidden = false;
-  r.textContent = "error: " + msg;
+function erro(el, msg) {
+  el.className = "result error"; el.hidden = false;
+  el.textContent = "error: " + msg;
 }
 
-function mostrar(rotulo, link, quando) {
-  const r = $("res");
-  r.className = "result"; r.hidden = false;
+function mostrar(el, rotulo, link, quando) {
+  el.className = "result"; el.hidden = false;
   const tag = document.createElement("div");
   tag.className = "tag"; tag.textContent = rotulo;
   const out = document.createElement("div");
@@ -82,7 +85,7 @@ function mostrar(rotulo, link, quando) {
   const exp = document.createElement("div");
   exp.className = "exp";
   exp.textContent = "expires: " + new Date(quando).toLocaleString();
-  r.replaceChildren(tag, out, exp);
+  el.replaceChildren(tag, out, exp);
 }
 
 async function criarCurto(destino, seg) {
@@ -105,37 +108,18 @@ function tamanho(n) {
   return (i ? n.toFixed(1) : n) + " " + u[i];
 }
 
-async function carregar() {
-  const box = $("lista");
-  const [l, a, s] = await Promise.all([
-    sb.from("links").select("code,url,expires_at"),
-    sb.from("arquivos").select("path,expires_at"),
-    sb.storage.from("arquivos").list("", {limit: 1000})
-  ]);
-  if (l.error || a.error) { box.textContent = "could not load the list"; return; }
+function render() {
+  const box = $("lista"), pager = $("pager");
+  if (!vivos.length) {
+    box.textContent = "nothing here yet";
+    pager.hidden = true;
+    return;
+  }
+  const total = Math.ceil(vivos.length / POR);
+  if (pag >= total) pag = total - 1;
+  if (pag < 0) pag = 0;
 
-  const sizes = {};
-  (s.data || []).forEach(o => { sizes[o.name] = o.metadata && o.metadata.size; });
-
-  const items = [], fileCodes = new Set();
-  a.data.forEach(f => {
-    const lk = l.data.find(x => x.url.includes("/arquivos/" + f.path + "?"));
-    if (lk) fileCodes.add(lk.code);
-    items.push({tipo: "file", code: lk && lk.code, nome: f.path.replace(/^[a-z0-9]{12}-/, ""),
-                size: sizes[f.path], exp: f.expires_at});
-  });
-  l.data.forEach(x => {
-    if (!fileCodes.has(x.code) && !x.url.includes("/storage/v1/object/sign/"))
-      items.push({tipo: "link", code: x.code, nome: x.url, size: null, exp: x.expires_at});
-  });
-
-  const agora = Date.now();
-  const vivos = items.filter(i => new Date(i.exp).getTime() > agora)
-                     .sort((x, y) => new Date(x.exp) - new Date(y.exp));
-
-  if (!vivos.length) { box.textContent = "nothing here yet"; return; }
-
-  box.replaceChildren(...vivos.map(i => {
+  box.replaceChildren(...vivos.slice(pag * POR, pag * POR + POR).map(i => {
     const row = document.createElement("div");
     row.className = "item";
     const main = document.createElement("div");
@@ -159,6 +143,49 @@ async function carregar() {
     row.append(main, meta);
     return row;
   }));
+
+  pager.hidden = total <= 1;
+  if (total > 1) {
+    const prev = document.createElement("button");
+    prev.className = "ghost"; prev.textContent = "prev"; prev.disabled = pag === 0;
+    prev.onclick = () => { pag--; render(); };
+    const info = document.createElement("span");
+    info.textContent = "page " + (pag + 1) + "/" + total;
+    const next = document.createElement("button");
+    next.className = "ghost"; next.textContent = "next"; next.disabled = pag >= total - 1;
+    next.onclick = () => { pag++; render(); };
+    pager.replaceChildren(prev, info, next);
+  }
+}
+
+async function carregar() {
+  const box = $("lista");
+  const [l, a, s] = await Promise.all([
+    sb.from("links").select("code,url,expires_at"),
+    sb.from("arquivos").select("path,expires_at"),
+    sb.storage.from("arquivos").list("", {limit: 1000})
+  ]);
+  if (l.error || a.error) { box.textContent = "could not load the list"; $("pager").hidden = true; return; }
+
+  const sizes = {};
+  (s.data || []).forEach(o => { sizes[o.name] = o.metadata && o.metadata.size; });
+
+  const items = [], fileCodes = new Set();
+  a.data.forEach(f => {
+    const lk = l.data.find(x => x.url.includes("/arquivos/" + f.path + "?"));
+    if (lk) fileCodes.add(lk.code);
+    items.push({tipo: "file", code: lk && lk.code, nome: f.path.replace(/^[a-z0-9]{12}-/, ""),
+                size: sizes[f.path], exp: f.expires_at});
+  });
+  l.data.forEach(x => {
+    if (!fileCodes.has(x.code) && !x.url.includes("/storage/v1/object/sign/"))
+      items.push({tipo: "link", code: x.code, nome: x.url, size: null, exp: x.expires_at});
+  });
+
+  const agora = Date.now();
+  vivos = items.filter(i => new Date(i.exp).getTime() > agora)
+               .sort((x, y) => new Date(x.exp) - new Date(y.exp));
+  render();
 }
 
 sb.auth.getSession().then(({data}) => { if (!data.session) location.href = "index.html"; else carregar(); });
@@ -170,21 +197,23 @@ $("arq").onchange = () => {
 };
 
 $("b1").onclick = async () => {
+  const el = $("res1");
   let u;
-  try { u = new URL($("url").value); } catch { return erro("invalid url"); }
-  if (!["http:", "https:"].includes(u.protocol)) return erro("use http:// or https://");
+  try { u = new URL($("url").value); } catch { return erro(el, "invalid url"); }
+  if (!["http:", "https:"].includes(u.protocol)) return erro(el, "use http:// or https://");
   busy(true);
   try {
     const r = await criarCurto(u.href, segundos());
-    mostrar("link", r.link, r.expira);
+    mostrar(el, "link", r.link, r.expira);
     carregar();
-  } catch (e) { erro(e.message); }
+  } catch (e) { erro(el, e.message); }
   finally { busy(false); }
 };
 
 $("b2").onclick = async () => {
+  const el = $("res2");
   const f = $("arq").files[0];
-  if (!f) return erro("select a file first");
+  if (!f) return erro(el, "select a file first");
   const seg = segundos();
   const path = rand() + rand() + "-" + f.name.replace(/[^\w.\-]/g, "_");
   busy(true);
@@ -196,9 +225,9 @@ $("b2").onclick = async () => {
     const {data, error} = await sb.storage.from("arquivos").createSignedUrl(path, seg);
     if (error) throw error;
     const r = await criarCurto(data.signedUrl, seg);
-    mostrar("file", r.link, r.expira);
+    mostrar(el, "file", r.link, r.expira);
     carregar();
-  } catch (e) { erro(e.message); }
+  } catch (e) { erro(el, e.message); }
   finally { busy(false); }
 };
 
