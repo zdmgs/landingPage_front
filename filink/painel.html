@@ -153,18 +153,15 @@ function render() {
     const nm = document.createElement("div");
     nm.className = "name"; nm.textContent = i.nome;
     main.append(nm);
+    const del = document.createElement("button");
+    del.className = "ghost x"; del.textContent = "x";
+    del.setAttribute("aria-label", "delete");
+    del.onclick = () => apagar(i);
     const meta = document.createElement("div");
     meta.className = "meta";
     meta.append(tamanho(i.size), document.createElement("br"),
-                new Date(i.exp).toLocaleString());
-    const del = document.createElement("button");
-    del.className = "ghost"; del.textContent = "x";
-    del.setAttribute("aria-label", "delete");
-    del.onclick = () => apagar(i);
-    const side = document.createElement("div");
-    side.className = "side";
-    side.append(meta, del);
-    row.append(main, side);
+                new Date(i.exp).toLocaleString(), document.createElement("br"), del);
+    row.append(main, meta);
     return row;
   }));
 
