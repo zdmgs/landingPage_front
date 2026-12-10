@@ -108,6 +108,23 @@ function tamanho(n) {
   return (i ? n.toFixed(1) : n) + " " + u[i];
 }
 
+async function apagar(i) {
+  if (!confirm("delete this " + i.tipo + "?")) return;
+  try {
+    if (i.tipo === "file") {
+      const r = await sb.storage.from("arquivos").remove([i.path]);
+      if (r.error) throw r.error;
+      const d = await sb.from("arquivos").delete().eq("path", i.path);
+      if (d.error) throw d.error;
+    }
+    if (i.code) {
+      const d = await sb.from("links").delete().eq("code", i.code);
+      if (d.error) throw d.error;
+    }
+    await carregar();
+  } catch (e) { alert("error: " + e.message); }
+}
+
 function render() {
   const box = $("lista"), pager = $("pager");
   if (!vivos.length) {
@@ -140,7 +157,14 @@ function render() {
     meta.className = "meta";
     meta.append(tamanho(i.size), document.createElement("br"),
                 new Date(i.exp).toLocaleString());
-    row.append(main, meta);
+    const del = document.createElement("button");
+    del.className = "ghost"; del.textContent = "x";
+    del.setAttribute("aria-label", "delete");
+    del.onclick = () => apagar(i);
+    const side = document.createElement("div");
+    side.className = "side";
+    side.append(meta, del);
+    row.append(main, side);
     return row;
   }));
 
@@ -174,7 +198,8 @@ async function carregar() {
   a.data.forEach(f => {
     const lk = l.data.find(x => x.url.includes("/arquivos/" + f.path + "?"));
     if (lk) fileCodes.add(lk.code);
-    items.push({tipo: "file", code: lk && lk.code, nome: f.path.replace(/^[a-z0-9]{12}-/, ""),
+    items.push({tipo: "file", code: lk && lk.code, path: f.path,
+                nome: f.path.replace(/^[a-z0-9]{12}-/, ""),
                 size: sizes[f.path], exp: f.expires_at});
   });
   l.data.forEach(x => {
