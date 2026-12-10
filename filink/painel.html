@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script></head>
+<body>
+<h3>Encurtar link</h3>
+<input id="url" type="url" placeholder="https://..."> <button id="b1">Encurtar</button>
+<h3>Enviar arquivo (até 50 MB)</h3>
+<input id="arq" type="file"> <button id="b2">Enviar</button>
+<p id="res"></p>
+<button id="sair">Sair</button>
+<script>
+const SEG = 14 * 86400;
+const $ = id => document.getElementById(id);
+const rand = () => Math.random().toString(36).slice(2, 8);
+const fim = () => new Date(Date.now() + SEG * 1000).toLocaleDateString("pt-BR");
+
+function mostrar(rotulo, link) {
+  const a = document.createElement("a");
+  a.href = link; a.textContent = link;
+  $("res").replaceChildren(rotulo + ": ", a,
+    document.createElement("br"), "Será apagado em " + fim());
+}
+
+sb.auth.getSession().then(({data}) => { if (!data.session) location.href = "index.html"; });
+
+$("b1").onclick = async () => {
+  let u;
+  try { u = new URL($("url").value); } catch { return $("res").textContent = "URL inválida"; }
+  if (!["http:", "https:"].includes(u.protocol)) return $("res").textContent = "Use http:// ou https://";
+  const code = rand();
+  const {error} = await sb.from("links").insert({code, url: u.href});
+  if (error) return $("res").textContent = "Erro: " + error.message;
+  mostrar("Link", `${location.origin}/r.html?c=${code}`);
+};
+
+$("b2").onclick = async () => {
+  const f = $("arq").files[0];
+  if (!f) return;
+  const path = rand() + rand() + "-" + f.name.replace(/[^\w.\-]/g, "_");
+  const up = await sb.storage.from("arquivos").upload(path, f);
+  if (up.error) return $("res").textContent = "Erro: " + up.error.message;
+  await sb.from("arquivos").insert({path});
+  const {data, error} = await sb.storage.from("arquivos").createSignedUrl(path, SEG);
+  if (error) return $("res").textContent = "Erro: " + error.message;
+  mostrar("Arquivo", data.signedUrl);
+};
+
+$("sair").onclick = async () => { await sb.auth.signOut(); location.href = "index.html"; };
+</script></body></html>

@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Redirecionando...</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script></head>
+<body><p id="m">Redirecionando...</p>
+<script>
+const c = new URLSearchParams(location.search).get("c");
+sb.rpc("get_link", {c}).then(({data}) => {
+  if (data && /^https?:\/\//i.test(data)) location.replace(data);
+  else document.getElementById("m").textContent = "Link inexistente ou expirado.";
+});
+</script></body></html>
