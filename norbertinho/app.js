@@ -1,4 +1,4 @@
-// v0.14
+// v0.15
 var COUNTRIES = "afghanistan,aland islands,albania,algeria,american samoa,andorra,angola,anguilla,antarctica,antigua and barbuda,argentina,armenia,aruba,australia,austria,azerbaijan,bahamas,bahrain,bangladesh,barbados,belarus,belgium,belize,benin,bermuda,bhutan,bolivia,bosnia and herzegovina,botswana,bouvet island,brazil,british indian ocean territory,british virgin islands,brunei,bulgaria,burkina faso,burundi,cabo verde,cambodia,cameroon,canada,caribbean netherlands,cayman islands,central african republic,chad,chile,china,christmas island,cocos islands,colombia,comoros,congo,cook islands,costa rica,croatia,cuba,curacao,cyprus,czechia,democratic republic of the congo,denmark,djibouti,dominica,dominican republic,ecuador,egypt,el salvador,england,equatorial guinea,eritrea,estonia,eswatini,ethiopia,falkland islands,faroe islands,fiji,finland,france,french guiana,french polynesia,french southern territories,gabon,gambia,georgia,germany,ghana,gibraltar,greece,greenland,grenada,guadeloupe,guam,guatemala,guernsey,guinea,guinea-bissau,guyana,haiti,heard island and mcdonald islands,honduras,hong kong,hungary,iceland,india,indonesia,iran,iraq,ireland,isle of man,israel,italy,ivory coast,jamaica,japan,jersey,jordan,kazakhstan,kenya,kiribati,kosovo,kuwait,kyrgyzstan,laos,latvia,lebanon,lesotho,liberia,libya,liechtenstein,lithuania,luxembourg,macau,madagascar,malawi,malaysia,maldives,mali,malta,marshall islands,martinique,mauritania,mauritius,mayotte,mexico,micronesia,moldova,monaco,mongolia,montenegro,montserrat,morocco,mozambique,myanmar,namibia,nauru,nepal,netherlands,new caledonia,new zealand,nicaragua,niger,nigeria,niue,norfolk island,north korea,north macedonia,northern ireland,northern mariana islands,norway,oman,pakistan,palau,palestine,panama,papua new guinea,paraguay,peru,philippines,pitcairn islands,poland,portugal,puerto rico,qatar,reunion,romania,russia,rwanda,saint barthelemy,saint helena,saint kitts and nevis,saint lucia,saint martin,saint pierre and miquelon,saint vincent and the grenadines,samoa,san marino,sao tome and principe,saudi arabia,scotland,senegal,serbia,seychelles,sierra leone,singapore,sint maarten,slovakia,slovenia,solomon islands,somalia,south africa,south georgia and the south sandwich islands,south korea,south sudan,spain,sri lanka,sudan,suriname,svalbard and jan mayen,sweden,switzerland,syria,taiwan,tajikistan,tanzania,thailand,timor-leste,togo,tokelau,tonga,trinidad and tobago,tunisia,turkey,turkmenistan,turks and caicos islands,tuvalu,uganda,ukraine,united arab emirates,united states,united states minor outlying islands,uruguay,us virgin islands,uzbekistan,vanuatu,vatican city,venezuela,vietnam,wales,wallis and futuna,western sahara,yemen,zambia,zimbabwe".split(",");
 var CURRENCIES = ["usd", "eur", "gbp", "brl"].concat("aed,afn,all,amd,aoa,ars,aud,awg,azn,bam,bbd,bdt,bgn,bhd,bif,bmd,bnd,bob,bsd,btn,bwp,byn,bzd,cad,cdf,chf,clp,cny,cop,crc,cup,cve,czk,djf,dkk,dop,dzd,egp,ern,etb,fjd,fkp,gel,ghs,gip,gmd,gnf,gtq,gyd,hkd,hnl,htg,huf,idr,ils,inr,iqd,irr,isk,jmd,jod,jpy,kes,kgs,khr,kmf,kpw,krw,kwd,kyd,kzt,lak,lbp,lkr,lrd,lsl,lyd,mad,mdl,mga,mkd,mmk,mnt,mop,mru,mur,mvr,mwk,mxn,myr,mzn,nad,ngn,nio,nok,npr,nzd,omr,pab,pen,pgk,php,pkr,pln,pyg,qar,ron,rsd,rub,rwf,sar,sbd,scr,sdg,sek,sgd,shp,sle,sll,sos,srd,ssp,stn,svc,syp,szl,thb,tjs,tmt,tnd,top,try,ttd,twd,tzs,uah,ugx,uyu,uzs,ves,vnd,vuv,wst,xaf,xcd,xcg,xof,xpf,yer,zar,zmw,zwg".split(","));
 var FIXED = ["usd", "eur", "gbp", "brl"];
@@ -75,6 +75,29 @@ function alertBox(text) {
     confirmOk.textContent = okLabel;
   });
 }
+
+var popupChain = Promise.resolve();
+
+function popupMessage(text) {
+  popupChain = popupChain.then(function () {
+    return new Promise(function (resolve) {
+      function tryNow() {
+        if (confirmOverlay.hidden) alertBox(text).then(resolve);
+        else setTimeout(tryNow, 200);
+      }
+      tryNow();
+    });
+  });
+}
+
+Array.prototype.forEach.call(document.querySelectorAll(".error"), function (element) {
+  new MutationObserver(function () {
+    var text = element.textContent.trim();
+    if (!text || /…$/.test(text) || text === "editing an expense") return;
+    element.textContent = "";
+    popupMessage(text);
+  }).observe(element, { childList: true, characterData: true, subtree: true });
+});
 
 function placeMenuFill() {
   menu.style.transform = "";
