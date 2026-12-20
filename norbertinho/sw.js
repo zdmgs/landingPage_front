@@ -1,5 +1,5 @@
-// v0.3
-const VERSION = "v17";
+// v0.4
+const VERSION = "v18";
 const CACHE = "norbertinho-" + VERSION;
 
 const FILES = [
