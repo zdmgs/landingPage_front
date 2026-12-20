@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<!-- v0.2 -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FDC800">
+  <meta name="color-scheme" content="light">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="norbertinho">
+  <title>norbertinho</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <p class="brand">norbertinho</p>
+    <h1>trip expenses</h1>
+    <p id="active-trip"></p>
+  </header>
+
+  <main id="login-screen">
+    <form id="login-form" method="post" action="#login" onsubmit="return false;">
+      <label for="username">username</label>
+      <input id="username" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+      <label for="password">password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <button type="submit">sign in</button>
+      <p id="login-error" class="error" role="status"></p>
+    </form>
+  </main>
+
+  <main id="app-screen" hidden>
+    <p id="install-notice" class="alert" hidden>install on your home screen: tap share, then add to home screen. safari erases data from sites that are not installed after about 7 days without use.</p>
+
+    <div id="update-notice" class="alert" hidden>
+      <p>a new version of the app was installed.</p>
+      <button type="button" id="reload">reload now</button>
+    </div>
+
+    <nav id="menu" hidden>
+      <button type="button" data-page="register">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        <span>register</span>
+      </button>
+      <button type="button" data-page="expenses">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+        <span>expenses</span>
+      </button>
+      <button type="button" data-page="trip">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 22V4"/><path d="M4 4h14l-2 4 2 4H4"/></svg>
+        <span>trip</span>
+      </button>
+      <button type="button" data-page="settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h9M16 6h5M3 12h5M12 12h9M3 18h11M18 18h3"/><circle cx="14" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></svg>
+        <span>settings</span>
+      </button>
+    </nav>
+
+    <section id="page-register" hidden>
+      <p id="backup-status"></p>
+      <p class="sync-status"></p>
+      <button type="button" id="backup-now" class="secondary" hidden>make backup now</button>
+      <p class="backup-msg error" role="status"></p>
+      <p id="expense-count"></p>
+      <form id="expense-form">
+        <label for="expense-city">city</label>
+        <select id="expense-city"></select>
+        <label for="expense-place">place</label>
+        <input id="expense-place" autocomplete="off" autocapitalize="none" autocorrect="off">
+        <label for="expense-what">what it was</label>
+        <input id="expense-what" autocomplete="off" autocapitalize="none" autocorrect="off">
+        <label for="expense-currency">currency</label>
+        <select id="expense-currency"></select>
+        <label for="expense-amount">amount</label>
+        <input id="expense-amount" inputmode="decimal" autocomplete="off" placeholder="0,00">
+        <label for="expense-category">category</label>
+        <select id="expense-category"></select>
+        <label for="expense-date">date</label>
+        <input id="expense-date" type="date">
+        <button type="submit" id="save-expense">save expense</button>
+        <button type="button" id="cancel-expense" class="secondary" hidden>cancel edit</button>
+      </form>
+      <p id="expense-error" class="error" role="status"></p>
+    </section>
+
+    <section id="page-expenses" hidden>
+      <div id="tabs" class="tabs"></div>
+      <div id="totals"></div>
+      <div id="expense-list"></div>
+      <div id="trip-totals"></div>
+      <button type="button" id="open-csv" class="secondary">export csv</button>
+      <form id="csv-panel" hidden onsubmit="return false;">
+        <label for="csv-sep">column separator</label>
+        <select id="csv-sep">
+          <option value=";">semicolon ( ; )</option>
+          <option value=",">comma ( , )</option>
+        </select>
+        <label for="csv-dec">decimal</label>
+        <select id="csv-dec">
+          <option value=",">comma ( 12,50 )</option>
+          <option value=".">dot ( 12.50 )</option>
+        </select>
+        <button type="button" id="csv-share">save or share file</button>
+        <button type="button" id="csv-close" class="secondary">close</button>
+        <p id="csv-msg" class="error" role="status"></p>
+      </form>
+    </section>
+
+    <section id="page-trip" hidden>
+      <div id="trip-currencies"></div>
+      <div id="trip-actions" hidden>
+        <button type="button" id="new-trip">new trip</button>
+        <button type="button" id="switch-trip" class="secondary">switch trip</button>
+        <button type="button" id="edit-trip" class="secondary">edit trip</button>
+        <button type="button" id="delete-trip" class="secondary">delete trip</button>
+      </div>
+      <div id="trip-list" class="list" hidden></div>
+      <form id="trip-form" hidden>
+        <p id="form-title">new trip</p>
+        <label for="trip-name">name</label>
+        <input id="trip-name" autocomplete="off" autocapitalize="none" required>
+        <div id="cities"></div>
+        <button type="button" id="add-city" class="secondary">add city</button>
+        <button type="submit">save trip</button>
+        <button type="button" id="cancel-trip" class="secondary">cancel</button>
+      </form>
+      <p id="trip-error" class="error" role="status"></p>
+    </section>
+
+    <section id="page-settings" hidden>
+      <div class="card">
+        <p id="logged-in"></p>
+        <p id="network">network: …</p>
+        <p id="queue-status"></p>
+      </div>
+
+      <div class="card">
+        <h2>backup</h2>
+        <p class="sync-status"></p>
+        <button type="button" id="sync-now">sync with the spreadsheet now</button>
+        <div id="backup-summary"></div>
+        <button type="button" id="backup-all">backup of all trips</button>
+        <button type="button" id="restore" class="secondary">restore backup</button>
+        <input type="file" id="restore-file" accept=".json,application/json,text/plain" multiple hidden>
+        <p class="backup-msg error" role="status"></p>
+      </div>
+
+      <div class="card">
+        <h2>storage</h2>
+        <p id="st-installed"></p>
+        <p id="st-persist"></p>
+        <p id="st-opfs"></p>
+        <button type="button" id="request-persistence" class="secondary">ask for persistence again</button>
+        <p id="persist-msg" class="error" role="status"></p>
+      </div>
+
+      <div class="card">
+        <h2>app version</h2>
+        <p id="st-version"></p>
+        <button type="button" id="check-update" class="secondary">check for update</button>
+        <p id="update-msg" class="error" role="status"></p>
+      </div>
+
+      <div class="card">
+        <h2>account</h2>
+        <button type="button" id="open-password" class="secondary">change password</button>
+        <form id="password-form" hidden>
+          <label for="current-password">current password</label>
+          <input id="current-password" type="password" autocomplete="current-password">
+          <label for="new-password">new password</label>
+          <input id="new-password" type="password" autocomplete="new-password">
+          <button type="submit">save password</button>
+        </form>
+        <p id="password-error" class="error" role="status"></p>
+        <button type="button" id="logout" class="secondary">sign out</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="confirm-overlay" hidden>
+    <div id="confirm-box" role="alertdialog" aria-modal="true" aria-labelledby="confirm-text">
+      <p id="confirm-text"></p>
+      <div class="confirm-actions">
+        <button type="button" id="confirm-cancel" class="secondary">cancel</button>
+        <button type="button" id="confirm-ok">confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="db.js"></script>
+  <script src="config.js"></script>
+  <script src="sync.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
