@@ -1,4 +1,4 @@
-/* v0.2 */
+/* v0.3 */
 :root {
   --bg-canvas: #FFF4CF;
   --surface-card: #FFFFFF;
@@ -570,6 +570,65 @@ h2 {
 .confirm-actions { display: flex; gap: 10px; margin-top: 16px; }
 
 .confirm-actions button { flex: 1; margin-top: 0; }
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.title-row img {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  background: var(--surface-card);
+  border: var(--border-thin);
+  border-radius: var(--radius-box);
+  box-shadow: var(--shadow-chip);
+}
+
+.title-row h1 { margin-top: 0; }
+
+.suggest { position: relative; }
+
+.suggest-list {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  z-index: 5;
+  margin-top: 6px;
+  background: var(--surface-card);
+  border: var(--border-thin);
+  border-radius: var(--radius-box);
+  box-shadow: var(--shadow-chip);
+  overflow: hidden;
+}
+
+.suggest-list button {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  margin: 0;
+  padding: 8px 12px;
+  background: var(--surface-card);
+  border: 0;
+  border-bottom: 1px solid #0A0A0A;
+  border-radius: 0;
+  box-shadow: none;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: left;
+  text-transform: none;
+}
+
+.suggest-list button:last-child { border-bottom: 0; }
+
+.suggest-list button:active {
+  background: var(--color-primary);
+  transform: none;
+  box-shadow: none;
+}
 
 @media (prefers-reduced-motion: reduce) {
   button, input, select { transition: none; }

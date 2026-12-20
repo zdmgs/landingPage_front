@@ -1,6 +1,6 @@
-// v0.3
-var COUNTRIES = "afghanistan,albania,algeria,andorra,angola,antigua and barbuda,argentina,armenia,australia,austria,azerbaijan,bahamas,bahrain,bangladesh,barbados,belarus,belgium,belize,benin,bhutan,bolivia,bosnia and herzegovina,botswana,brazil,brunei,bulgaria,burkina faso,burundi,cabo verde,cambodia,cameroon,canada,central african republic,chad,chile,china,colombia,comoros,congo,costa rica,croatia,cuba,cyprus,czechia,democratic republic of the congo,denmark,djibouti,dominica,dominican republic,ecuador,egypt,el salvador,equatorial guinea,eritrea,estonia,eswatini,ethiopia,fiji,finland,france,gabon,gambia,georgia,germany,ghana,greece,grenada,guatemala,guinea,guinea-bissau,guyana,haiti,honduras,hungary,iceland,india,indonesia,iran,iraq,ireland,israel,italy,ivory coast,jamaica,japan,jordan,kazakhstan,kenya,kiribati,kuwait,kyrgyzstan,laos,latvia,lebanon,lesotho,liberia,libya,liechtenstein,lithuania,luxembourg,madagascar,malawi,malaysia,maldives,mali,malta,marshall islands,mauritania,mauritius,mexico,micronesia,moldova,monaco,mongolia,montenegro,morocco,mozambique,myanmar,namibia,nauru,nepal,netherlands,new zealand,nicaragua,niger,nigeria,north korea,north macedonia,norway,oman,pakistan,palau,panama,papua new guinea,paraguay,peru,philippines,poland,portugal,qatar,romania,russia,rwanda,saint kitts and nevis,saint lucia,saint vincent and the grenadines,samoa,san marino,sao tome and principe,saudi arabia,senegal,serbia,seychelles,sierra leone,singapore,slovakia,slovenia,solomon islands,somalia,south africa,south korea,south sudan,spain,sri lanka,sudan,suriname,sweden,switzerland,syria,taiwan,tajikistan,tanzania,thailand,timor-leste,togo,tonga,trinidad and tobago,tunisia,turkey,turkmenistan,tuvalu,uganda,ukraine,united arab emirates,united kingdom,united states,uruguay,uzbekistan,vanuatu,vatican city,venezuela,vietnam,yemen,zambia,zimbabwe".split(",");
-var CURRENCIES = ["usd", "eur", "gbp", "brl"].concat("aed,afn,all,amd,aoa,ars,aud,azn,bam,bdt,bgn,bhd,bif,bnd,bob,bwp,byn,cad,chf,clp,cny,cop,crc,cup,cve,czk,djf,dkk,dop,dzd,egp,ern,etb,fjd,gel,ghs,gmd,gnf,gtq,hkd,hnl,huf,idr,ils,inr,iqd,irr,isk,jod,jpy,kes,khr,krw,kwd,kzt,lak,lbp,lkr,lsl,lyd,mad,mdl,mkd,mmk,mnt,mop,mur,mwk,mxn,myr,mzn,nad,ngn,nio,nok,npr,nzd,omr,pab,pen,pgk,php,pkr,pln,pyg,qar,ron,rsd,rwf,sar,scr,sdg,sek,sgd,sll,sos,syp,szl,thb,tjs,tmt,tnd,try,twd,tzs,uah,ugx,uyu,uzs,vnd,vuv,wst,xaf,xof,xpf,yer,zar,zmw".split(","));
+// v0.5
+var COUNTRIES = "afghanistan,aland islands,albania,algeria,american samoa,andorra,angola,anguilla,antarctica,antigua and barbuda,argentina,armenia,aruba,australia,austria,azerbaijan,bahamas,bahrain,bangladesh,barbados,belarus,belgium,belize,benin,bermuda,bhutan,bolivia,bosnia and herzegovina,botswana,bouvet island,brazil,british indian ocean territory,british virgin islands,brunei,bulgaria,burkina faso,burundi,cabo verde,cambodia,cameroon,canada,caribbean netherlands,cayman islands,central african republic,chad,chile,china,christmas island,cocos islands,colombia,comoros,congo,cook islands,costa rica,croatia,cuba,curacao,cyprus,czechia,democratic republic of the congo,denmark,djibouti,dominica,dominican republic,ecuador,egypt,el salvador,england,equatorial guinea,eritrea,estonia,eswatini,ethiopia,falkland islands,faroe islands,fiji,finland,france,french guiana,french polynesia,french southern territories,gabon,gambia,georgia,germany,ghana,gibraltar,greece,greenland,grenada,guadeloupe,guam,guatemala,guernsey,guinea,guinea-bissau,guyana,haiti,heard island and mcdonald islands,honduras,hong kong,hungary,iceland,india,indonesia,iran,iraq,ireland,isle of man,israel,italy,ivory coast,jamaica,japan,jersey,jordan,kazakhstan,kenya,kiribati,kosovo,kuwait,kyrgyzstan,laos,latvia,lebanon,lesotho,liberia,libya,liechtenstein,lithuania,luxembourg,macau,madagascar,malawi,malaysia,maldives,mali,malta,marshall islands,martinique,mauritania,mauritius,mayotte,mexico,micronesia,moldova,monaco,mongolia,montenegro,montserrat,morocco,mozambique,myanmar,namibia,nauru,nepal,netherlands,new caledonia,new zealand,nicaragua,niger,nigeria,niue,norfolk island,north korea,north macedonia,northern ireland,northern mariana islands,norway,oman,pakistan,palau,palestine,panama,papua new guinea,paraguay,peru,philippines,pitcairn islands,poland,portugal,puerto rico,qatar,reunion,romania,russia,rwanda,saint barthelemy,saint helena,saint kitts and nevis,saint lucia,saint martin,saint pierre and miquelon,saint vincent and the grenadines,samoa,san marino,sao tome and principe,saudi arabia,scotland,senegal,serbia,seychelles,sierra leone,singapore,sint maarten,slovakia,slovenia,solomon islands,somalia,south africa,south georgia and the south sandwich islands,south korea,south sudan,spain,sri lanka,sudan,suriname,svalbard and jan mayen,sweden,switzerland,syria,taiwan,tajikistan,tanzania,thailand,timor-leste,togo,tokelau,tonga,trinidad and tobago,tunisia,turkey,turkmenistan,turks and caicos islands,tuvalu,uganda,ukraine,united arab emirates,united kingdom,united states,united states minor outlying islands,uruguay,us virgin islands,uzbekistan,vanuatu,vatican city,venezuela,vietnam,wales,wallis and futuna,western sahara,yemen,zambia,zimbabwe".split(",");
+var CURRENCIES = ["usd", "eur", "gbp", "brl"].concat("aed,afn,all,amd,aoa,ars,aud,awg,azn,bam,bbd,bdt,bgn,bhd,bif,bmd,bnd,bob,bsd,btn,bwp,byn,bzd,cad,cdf,chf,clp,cny,cop,crc,cup,cve,czk,djf,dkk,dop,dzd,egp,ern,etb,fjd,fkp,gel,ghs,gip,gmd,gnf,gtq,gyd,hkd,hnl,htg,huf,idr,ils,inr,iqd,irr,isk,jmd,jod,jpy,kes,kgs,khr,kmf,kpw,krw,kwd,kyd,kzt,lak,lbp,lkr,lrd,lsl,lyd,mad,mdl,mga,mkd,mmk,mnt,mop,mru,mur,mvr,mwk,mxn,myr,mzn,nad,ngn,nio,nok,npr,nzd,omr,pab,pen,pgk,php,pkr,pln,pyg,qar,ron,rsd,rub,rwf,sar,sbd,scr,sdg,sek,sgd,shp,sle,sll,sos,srd,ssp,stn,svc,syp,szl,thb,tjs,tmt,tnd,top,try,ttd,twd,tzs,uah,ugx,uyu,uzs,ves,vnd,vuv,wst,xaf,xcd,xcg,xof,xpf,yer,zar,zmw,zwg".split(","));
 var FIXED = ["usd", "eur", "gbp", "brl"];
 var CATEGORIES = ["experiência", "comunicação", "transporte", "hospedagem", "alimentação", "saúde", "compras", "saques"];
 var editingId = null;
@@ -436,13 +436,53 @@ function showList(live) {
   });
 }
 
+function attachSuggest(input, items) {
+  var box = input.nextElementSibling;
+  function render() {
+    var q = input.value.trim().toLowerCase();
+    box.innerHTML = "";
+    if (!q) {
+      box.hidden = true;
+      return;
+    }
+    var starts = items.filter(function (item) { return item.indexOf(q) === 0; });
+    var inside = items.filter(function (item) { return item.indexOf(q) > 0; });
+    var found = starts.concat(inside).slice(0, 6);
+    if (!found.length || (found.length === 1 && found[0] === q)) {
+      box.hidden = true;
+      return;
+    }
+    found.forEach(function (item) {
+      var option = document.createElement("button");
+      option.type = "button";
+      option.textContent = item;
+      option.addEventListener("mousedown", function (event) { event.preventDefault(); });
+      option.addEventListener("click", function () {
+        input.value = item;
+        box.hidden = true;
+      });
+      box.appendChild(option);
+    });
+    box.hidden = false;
+  }
+  input.addEventListener("input", render);
+  input.addEventListener("focus", render);
+  input.addEventListener("blur", function () {
+    setTimeout(function () { box.hidden = true; }, 200);
+  });
+}
+
 function addCity(data) {
   data = data || {};
   var block = document.createElement("div");
   block.className = "city";
   if (data.id) block.dataset.id = data.id;
-  block.innerHTML = "<label>city</label><input class=\"city-name\" autocomplete=\"off\" autocapitalize=\"none\"><label>country</label><select class=\"city-country\">" + options(COUNTRIES, data.country || "") + "</select><label>currency</label><select class=\"city-currency\">" + options(CURRENCIES, data.currency || "") + "</select><button type=\"button\" class=\"secondary remove-city\">remove city</button>";
+  block.innerHTML = "<label>city</label><input class=\"city-name\" autocomplete=\"off\" autocapitalize=\"none\"><label>country</label><div class=\"suggest\"><input class=\"city-country\" placeholder=\"type to search\" autocomplete=\"off\" autocapitalize=\"none\" autocorrect=\"off\" spellcheck=\"false\"><div class=\"suggest-list\" hidden></div></div><label>currency</label><div class=\"suggest\"><input class=\"city-currency\" placeholder=\"type to search\" autocomplete=\"off\" autocapitalize=\"none\" autocorrect=\"off\" spellcheck=\"false\"><div class=\"suggest-list\" hidden></div></div><button type=\"button\" class=\"secondary remove-city\">remove city</button>";
   block.querySelector(".city-name").value = data.name || "";
+  block.querySelector(".city-country").value = data.country || "";
+  block.querySelector(".city-currency").value = data.currency || "";
+  attachSuggest(block.querySelector(".city-country"), COUNTRIES);
+  attachSuggest(block.querySelector(".city-currency"), CURRENCIES);
   block.querySelector(".remove-city").addEventListener("click", function () {
     if (citiesBox.children.length === 1) {
       tripError.textContent = "the trip needs a city";
@@ -672,9 +712,11 @@ tripForm.addEventListener("submit", function (event) {
     var cities = [];
     Array.prototype.forEach.call(citiesBox.children, function (block) {
       var cityName = clean(block.querySelector(".city-name").value).trim().toLowerCase().replace(/\s+/g, " ");
-      var country = block.querySelector(".city-country").value;
-      var currency = block.querySelector(".city-currency").value;
+      var country = block.querySelector(".city-country").value.trim().toLowerCase();
+      var currency = block.querySelector(".city-currency").value.trim().toLowerCase();
       if (!cityName || !country || !currency) throw new Error("each city needs a name, country and currency");
+      if (COUNTRIES.indexOf(country) === -1) throw new Error("choose the country from the list");
+      if (CURRENCIES.indexOf(currency) === -1) throw new Error("choose the currency from the list");
       var key = cityName + "|" + country;
       if (seen[key]) throw new Error("this city is already in the trip");
       seen[key] = true;
