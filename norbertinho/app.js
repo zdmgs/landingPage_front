@@ -1,4 +1,4 @@
-// v0.8
+// v0.12
 var COUNTRIES = "afghanistan,aland islands,albania,algeria,american samoa,andorra,angola,anguilla,antarctica,antigua and barbuda,argentina,armenia,aruba,australia,austria,azerbaijan,bahamas,bahrain,bangladesh,barbados,belarus,belgium,belize,benin,bermuda,bhutan,bolivia,bosnia and herzegovina,botswana,bouvet island,brazil,british indian ocean territory,british virgin islands,brunei,bulgaria,burkina faso,burundi,cabo verde,cambodia,cameroon,canada,caribbean netherlands,cayman islands,central african republic,chad,chile,china,christmas island,cocos islands,colombia,comoros,congo,cook islands,costa rica,croatia,cuba,curacao,cyprus,czechia,democratic republic of the congo,denmark,djibouti,dominica,dominican republic,ecuador,egypt,el salvador,england,equatorial guinea,eritrea,estonia,eswatini,ethiopia,falkland islands,faroe islands,fiji,finland,france,french guiana,french polynesia,french southern territories,gabon,gambia,georgia,germany,ghana,gibraltar,greece,greenland,grenada,guadeloupe,guam,guatemala,guernsey,guinea,guinea-bissau,guyana,haiti,heard island and mcdonald islands,honduras,hong kong,hungary,iceland,india,indonesia,iran,iraq,ireland,isle of man,israel,italy,ivory coast,jamaica,japan,jersey,jordan,kazakhstan,kenya,kiribati,kosovo,kuwait,kyrgyzstan,laos,latvia,lebanon,lesotho,liberia,libya,liechtenstein,lithuania,luxembourg,macau,madagascar,malawi,malaysia,maldives,mali,malta,marshall islands,martinique,mauritania,mauritius,mayotte,mexico,micronesia,moldova,monaco,mongolia,montenegro,montserrat,morocco,mozambique,myanmar,namibia,nauru,nepal,netherlands,new caledonia,new zealand,nicaragua,niger,nigeria,niue,norfolk island,north korea,north macedonia,northern ireland,northern mariana islands,norway,oman,pakistan,palau,palestine,panama,papua new guinea,paraguay,peru,philippines,pitcairn islands,poland,portugal,puerto rico,qatar,reunion,romania,russia,rwanda,saint barthelemy,saint helena,saint kitts and nevis,saint lucia,saint martin,saint pierre and miquelon,saint vincent and the grenadines,samoa,san marino,sao tome and principe,saudi arabia,scotland,senegal,serbia,seychelles,sierra leone,singapore,sint maarten,slovakia,slovenia,solomon islands,somalia,south africa,south georgia and the south sandwich islands,south korea,south sudan,spain,sri lanka,sudan,suriname,svalbard and jan mayen,sweden,switzerland,syria,taiwan,tajikistan,tanzania,thailand,timor-leste,togo,tokelau,tonga,trinidad and tobago,tunisia,turkey,turkmenistan,turks and caicos islands,tuvalu,uganda,ukraine,united arab emirates,united states,united states minor outlying islands,uruguay,us virgin islands,uzbekistan,vanuatu,vatican city,venezuela,vietnam,wales,wallis and futuna,western sahara,yemen,zambia,zimbabwe".split(",");
 var CURRENCIES = ["usd", "eur", "gbp", "brl"].concat("aed,afn,all,amd,aoa,ars,aud,awg,azn,bam,bbd,bdt,bgn,bhd,bif,bmd,bnd,bob,bsd,btn,bwp,byn,bzd,cad,cdf,chf,clp,cny,cop,crc,cup,cve,czk,djf,dkk,dop,dzd,egp,ern,etb,fjd,fkp,gel,ghs,gip,gmd,gnf,gtq,gyd,hkd,hnl,htg,huf,idr,ils,inr,iqd,irr,isk,jmd,jod,jpy,kes,kgs,khr,kmf,kpw,krw,kwd,kyd,kzt,lak,lbp,lkr,lrd,lsl,lyd,mad,mdl,mga,mkd,mmk,mnt,mop,mru,mur,mvr,mwk,mxn,myr,mzn,nad,ngn,nio,nok,npr,nzd,omr,pab,pen,pgk,php,pkr,pln,pyg,qar,ron,rsd,rub,rwf,sar,sbd,scr,sdg,sek,sgd,shp,sle,sll,sos,srd,ssp,stn,svc,syp,szl,thb,tjs,tmt,tnd,top,try,ttd,twd,tzs,uah,ugx,uyu,uzs,ves,vnd,vuv,wst,xaf,xcd,xcg,xof,xpf,yer,zar,zmw,zwg".split(","));
 var FIXED = ["usd", "eur", "gbp", "brl"];
@@ -86,6 +86,30 @@ function flashExpenseSaved() {
     saveExpenseButton.textContent = editingExpenseId ? "save changes" : "save expense";
   }, 2000);
 }
+
+var menuFill = document.createElement("div");
+menuFill.id = "menu-fill";
+document.body.appendChild(menuFill);
+
+function placeMenuFill() {
+  menuFill.hidden = menu.hidden;
+  menuFill.style.top = menu.getBoundingClientRect().bottom + "px";
+}
+
+function placeMenuFillSoon() {
+  placeMenuFill();
+  [100, 300, 600].forEach(function (ms) { setTimeout(placeMenuFill, ms); });
+}
+
+window.addEventListener("resize", placeMenuFill);
+window.addEventListener("scroll", placeMenuFill);
+document.addEventListener("focusin", placeMenuFillSoon);
+document.addEventListener("focusout", placeMenuFillSoon);
+if (window.visualViewport) {
+  window.visualViewport.addEventListener("resize", placeMenuFill);
+  window.visualViewport.addEventListener("scroll", placeMenuFill);
+}
+placeMenuFill();
 
 function showNetwork() {
   network.textContent = navigator.onLine ? "network: online" : "network: offline";
@@ -175,6 +199,7 @@ function normalizeAmount(text) {
   if (!/^\d+$/.test(parts[0]) || (parts[1] && !/^\d+$/.test(parts[1]))) return { error: "invalid amount" };
   if (parts[1] && parts[1].length > 2) return { error: "at most two decimal places" };
   var whole = parts[0].replace(/^0+(?=\d)/, "");
+  if (whole.length > 25) return { error: "the amount is too large. maximum is 9999999999999999999999999,99" };
   return { value: whole + "," + (parts[1] || "").padEnd(2, "0") };
 }
 
@@ -212,12 +237,12 @@ function leaveEditing() {
 
 function cents(amount) {
   var p = String(amount).split(",");
-  return parseInt(p[0], 10) * 100 + parseInt(p[1] || "0", 10);
+  return BigInt(p[0]) * BigInt(100) + BigInt(p[1] || "0");
 }
 
 function formatCents(total) {
-  var whole = Math.floor(total / 100);
-  var rest = String(total % 100).padStart(2, "0");
+  var whole = total / BigInt(100);
+  var rest = String(total % BigInt(100)).padStart(2, "0");
   return String(whole).replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "," + rest;
 }
 
@@ -257,9 +282,9 @@ function drawExpenses(trip, live) {
   var tripTotals = {};
   live.forEach(function (expense) {
     count[expense.cityId] = (count[expense.cityId] || 0) + 1;
-    tripTotals[expense.currency] = (tripTotals[expense.currency] || 0) + cents(expense.amount);
+    tripTotals[expense.currency] = (tripTotals[expense.currency] || BigInt(0)) + cents(expense.amount);
     if (expense.cityId === cityTabId) {
-      cityTotals[expense.currency] = (cityTotals[expense.currency] || 0) + cents(expense.amount);
+      cityTotals[expense.currency] = (cityTotals[expense.currency] || BigInt(0)) + cents(expense.amount);
     }
   });
 
@@ -409,6 +434,7 @@ function prepareTrip() {
     }
     if (!active) {
       menu.hidden = false;
+      placeMenuFill();
       showPage(currentPage);
       tripActions.hidden = false;
       tripForm.hidden = true;
@@ -420,6 +446,7 @@ function prepareTrip() {
     tripActions.hidden = false;
     tripForm.hidden = true;
     menu.hidden = false;
+    placeMenuFill();
     showPage(currentPage);
     activeTrip.textContent = "trip: " + active.name;
     showTripDetails(active);
@@ -962,7 +989,7 @@ function validateFile(obj) {
     if (!cityIds[e.cityId]) return n + "unknown city";
     if (!isText(e.place) || !isText(e.description)) return n + "invalid text";
     if (currencies.indexOf(e.currency) === -1) return n + "invalid currency";
-    if (typeof e.amount !== "string" || !/^\d{1,9},\d{2}$/.test(e.amount)) return n + "invalid amount";
+    if (typeof e.amount !== "string" || !/^\d{1,25},\d{2}$/.test(e.amount)) return n + "invalid amount";
     if (CATEGORIES.indexOf(e.category) === -1) return n + "invalid category";
     if (typeof e.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(e.date) || isNaN(Date.parse(e.date))) return n + "invalid date";
     if (!validIso(e.createdAt) || !validIso(e.updatedAt)) return n + "invalid dates";

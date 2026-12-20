@@ -1,4 +1,4 @@
-/* v0.5 */
+/* v0.6 */
 :root {
   --bg-canvas: #FFF4CF;
   --surface-card: #FFFFFF;
@@ -322,6 +322,15 @@ section { margin-top: 16px; }
     calc(8px + env(safe-area-inset-left));
   background: var(--surface-card);
   border-top: var(--border-thick);
+}
+
+#menu-fill {
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: 100vh;
+  z-index: 9;
+  background: var(--surface-card);
 }
 
 #menu::after {
