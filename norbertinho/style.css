@@ -1,4 +1,4 @@
-/* v0.4 */
+/* v0.5 */
 :root {
   --bg-canvas: #FFF4CF;
   --surface-card: #FFFFFF;
@@ -322,6 +322,41 @@ section { margin-top: 16px; }
     calc(8px + env(safe-area-inset-left));
   background: var(--surface-card);
   border-top: var(--border-thick);
+}
+
+#menu::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 100vh;
+  background: var(--surface-card);
+}
+
+#save-expense.saved {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--ink-black);
+  opacity: 1;
+}
+
+#save-expense.saved::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  background: var(--status-success);
+  z-index: -1;
+  animation: save-fill 2s linear;
+}
+
+@keyframes save-fill {
+  from { width: 0; }
+  to { width: 100%; }
 }
 
 #menu button {

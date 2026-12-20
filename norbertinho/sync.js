@@ -1,4 +1,4 @@
-// v0.1
+// v0.2
 // talks to the google script: sign-in and spreadsheet sync
 
 var syncRunning = false;
@@ -78,6 +78,15 @@ function syncStatus(text) {
   Array.prototype.forEach.call(document.querySelectorAll(".sync-status"), function (p) {
     p.textContent = text;
   });
+}
+
+var lastSyncAlert = "";
+
+function syncAlert(text) {
+  if (text === lastSyncAlert) return;
+  if (typeof alertBox !== "function" || !confirmOverlay.hidden) return;
+  lastSyncAlert = text;
+  alertBox(text);
 }
 
 function showFinalStatus() {
@@ -181,12 +190,18 @@ function syncNow() {
     } else if (r.error) {
       end = showFinalStatus().then(function () {
         syncStatus("spreadsheet: could not sync (" + r.error + ")");
+        syncAlert("spreadsheet sync failed. your data is safe on this device. reason: " + r.error);
       });
     } else {
       if (r.ok) localStorage.setItem("norbertinho-last-sync", new Date().toISOString());
       end = showFinalStatus().then(function () {
         if (r.rejected && r.rejected.length) {
           syncStatus("spreadsheet: " + r.rejected.length + " record(s) rejected by the script");
+          syncAlert("spreadsheet rejected " + r.rejected.length + " record(s). they are saved on this device only. " + r.rejected.slice(0, 3).map(function (item) {
+            return "reason: " + item.reason + " (id " + item.id + ")";
+          }).join("; "));
+        } else {
+          lastSyncAlert = "";
         }
       });
     }
